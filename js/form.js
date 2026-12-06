@@ -1,5 +1,7 @@
 // js/form.js
 
+import { resetEditor } from './editor.js';
+
 const MAX_HASHTAGS_COUNT = 5;
 const MAX_HASHTAG_LENGTH = 20;
 const MAX_COMMENT_LENGTH = 140;
@@ -116,6 +118,7 @@ const onFormSubmit = (evt) => {
 };
 
 function openUploadForm() {
+  resetEditor();
   overlayElement.classList.remove('hidden');
   bodyElement.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
@@ -128,6 +131,7 @@ function closeUploadForm() {
   uploadFormElement.reset();
   fileInputElement.value = '';
   pristine.reset();
+  resetEditor();
   document.removeEventListener('keydown', onDocumentKeydown);
   cancelButtonElement.removeEventListener('click', onCancelButtonClick);
 }
