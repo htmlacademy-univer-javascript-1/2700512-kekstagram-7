@@ -8,6 +8,7 @@ const MAX_HASHTAGS_COUNT = 5;
 const MAX_HASHTAG_LENGTH = 20;
 const MAX_COMMENT_LENGTH = 140;
 const HASHTAG_REGEX = /^#[a-zа-яё0-9]+$/i;
+const FILE_TYPES = ['gif', 'jpg', 'jpeg', 'png', 'webp'];
 
 const SubmitButtonText = {
   IDLE: 'Опубликовать',
@@ -22,6 +23,11 @@ const cancelButtonElement = uploadFormElement.querySelector('.img-upload__cancel
 const submitButtonElement = uploadFormElement.querySelector('.img-upload__submit');
 const hashtagsInputElement = uploadFormElement.querySelector('.text__hashtags');
 const descriptionInputElement = uploadFormElement.querySelector('.text__description');
+const previewImageElement = uploadFormElement.querySelector('.img-upload__preview img');
+const effectsPreviewElements = uploadFormElement.querySelectorAll('.effects__preview');
+const defaultPreviewSrc = previewImageElement.getAttribute('src');
+
+let currentObjectUrl = null;
 
 const pristine = new Pristine(uploadFormElement, {
   classTo: 'img-upload__field-wrapper',
@@ -103,6 +109,26 @@ const toggleSubmitButton = (isDisabled) => {
     : SubmitButtonText.IDLE;
 };
 
+const resetPhotoPreview = () => {
+  if (currentObjectUrl) {
+    URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl = null;
+  }
+  previewImageElement.src = defaultPreviewSrc;
+  effectsPreviewElements.forEach((element) => {
+    element.style.backgroundImage = '';
+  });
+};
+
+const applyPhotoPreview = (file) => {
+  resetPhotoPreview();
+  currentObjectUrl = URL.createObjectURL(file);
+  previewImageElement.src = currentObjectUrl;
+  effectsPreviewElements.forEach((element) => {
+    element.style.backgroundImage = `url(${currentObjectUrl})`;
+  });
+};
+
 const onDocumentKeydown = (evt) => {
   if (evt.key === 'Escape') {
     if (isTextFieldFocused()) {
@@ -119,10 +145,20 @@ const onCancelButtonClick = () => {
 };
 
 const onFileInputChange = () => {
-  if (!fileInputElement.value) {
+  const file = fileInputElement.files[0];
+  if (!file) {
     return;
   }
+
+  const fileName = file.name.toLowerCase();
+  const isImage = FILE_TYPES.some((type) => fileName.endsWith(type));
+  if (!isImage) {
+    fileInputElement.value = '';
+    return;
+  }
+
   openUploadForm();
+  applyPhotoPreview(file);
 };
 
 const onFormReset = () => {
@@ -164,6 +200,7 @@ function closeUploadForm() {
   overlayElement.classList.add('hidden');
   bodyElement.classList.remove('modal-open');
   uploadFormElement.reset();
+  resetPhotoPreview();
   document.removeEventListener('keydown', onDocumentKeydown);
   cancelButtonElement.removeEventListener('click', onCancelButtonClick);
 }
