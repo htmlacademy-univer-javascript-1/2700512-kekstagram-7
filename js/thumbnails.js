@@ -1,7 +1,9 @@
-// js/thumbnails.js
-
 const picturesContainer = document.querySelector('.pictures');
 const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
+
+const clearThumbnails = () => {
+  picturesContainer.querySelectorAll('.picture').forEach((picture) => picture.remove());
+};
 
 const createThumbnail = ({ url, description, likes, comments }, onThumbnailClick) => {
   const thumbnailElement = pictureTemplate.cloneNode(true);
@@ -21,6 +23,8 @@ const createThumbnail = ({ url, description, likes, comments }, onThumbnailClick
 };
 
 const renderThumbnails = (photos, onThumbnailClick) => {
+  clearThumbnails();
+
   const fragment = document.createDocumentFragment();
 
   photos.forEach((photo) => {
