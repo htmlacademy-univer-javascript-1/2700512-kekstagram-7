@@ -43,19 +43,8 @@ const parseHashtags = (value) => {
   return trimmedValue.split(/\s+/);
 };
 
-const isHashtagsFormatValid = (value) => {
-  const trimmedValue = value.trim();
-  if (!trimmedValue) {
-    return true;
-  }
-
-  if (/\s{2,}/.test(trimmedValue)) {
-    return false;
-  }
-
-  const hashtags = trimmedValue.split(' ');
-  return hashtags.every((tag) => HASHTAG_REGEX.test(tag) && tag.length <= MAX_HASHTAG_LENGTH);
-};
+const isHashtagsFormatValid = (value) =>
+  parseHashtags(value).every((tag) => HASHTAG_REGEX.test(tag) && tag.length <= MAX_HASHTAG_LENGTH);
 
 const isHashtagsCountValid = (value) => parseHashtags(value).length <= MAX_HASHTAGS_COUNT;
 
@@ -69,7 +58,7 @@ const isDescriptionValid = (value) => value.length <= MAX_COMMENT_LENGTH;
 pristine.addValidator(
   hashtagsInputElement,
   isHashtagsFormatValid,
-  `Хэш-тег должен начинаться с #, содержать только буквы и цифры, длина до ${MAX_HASHTAG_LENGTH} символов, разделение — одним пробелом`,
+  `Хэш-тег должен начинаться с #, содержать только буквы и цифры, длина до ${MAX_HASHTAG_LENGTH} символов, разделение — пробелами`,
   2,
   true
 );

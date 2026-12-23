@@ -24,10 +24,13 @@ const load = async (route, errorText, method = Method.GET, body = null) => {
     throw new Error(`${errorText} (${response.status})`);
   }
 
-  return response.json();
+  return response;
 };
 
-const getData = () => load(Route.GET_DATA, ErrorText.GET_DATA);
+const getData = async () => {
+  const response = await load(Route.GET_DATA, ErrorText.GET_DATA);
+  return response.json();
+};
 
 const sendData = (body) => load(Route.SEND_DATA, ErrorText.SEND_DATA, Method.POST, body);
 

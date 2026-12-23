@@ -1,5 +1,7 @@
 // js/message.js
 
+const ERROR_MESSAGE_TIMEOUT = 5000;
+
 const successTemplate = document.querySelector('#success').content.querySelector('.success');
 const errorTemplate = document.querySelector('#error').content.querySelector('.error');
 
@@ -42,6 +44,7 @@ const showMessage = (template, buttonSelector, onClose = null) => {
   const messageElement = template.cloneNode(true);
   const buttonElement = messageElement.querySelector(buttonSelector);
 
+  messageElement.style.zIndex = '100';
   document.body.append(messageElement);
   activeMessageElement = messageElement;
   onSuccessCallback = onClose;
@@ -66,6 +69,11 @@ const showErrorMessage = () => {
 };
 
 const showLoadErrorMessage = (message) => {
+  const existingBanner = document.querySelector('.data-error');
+  if (existingBanner) {
+    existingBanner.remove();
+  }
+
   const errorBanner = document.createElement('div');
   errorBanner.classList.add('data-error');
   errorBanner.style.cssText = [
@@ -82,6 +90,10 @@ const showLoadErrorMessage = (message) => {
   ].join(';');
   errorBanner.textContent = message;
   document.body.append(errorBanner);
+
+  setTimeout(() => {
+    errorBanner.remove();
+  }, ERROR_MESSAGE_TIMEOUT);
 };
 
 export { showSuccessMessage, showErrorMessage, showLoadErrorMessage };
